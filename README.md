@@ -21,6 +21,7 @@ Each folder contains the complete module at that step.
 | [chardev-1-device-numbers](chardev-1-device-numbers) | Allocate and release a dynamic device number |
 | [chardev-2-driver-registration](chardev-2-driver-registration) | Register a character device (`cdev`) |
 | [chardev-3-device-files](chardev-3-device-files) | Create `/dev` and `/sys/class` entries automatically |
+| [chardev-4-open-read-write-ioctl](chardev-4-open-read-write-ioctl) | Open/release with private data, 4 KB ring buffer read/write, ioctl statistics |
 
 ## Build
 

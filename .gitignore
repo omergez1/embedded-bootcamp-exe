@@ -3,6 +3,9 @@ practice/
 
 # compiled user-space binaries (one line per exercise)
 job-queue2/job-queue2
+chardev-4-open-read-write-ioctl/hello_kmod_write
+chardev-4-open-read-write-ioctl/hello_kmod_read
+chardev-4-open-read-write-ioctl/hello_kmod_stats
 
 # kernel module build artifacts
 *.o
