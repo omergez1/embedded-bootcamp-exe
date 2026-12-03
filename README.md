@@ -10,6 +10,7 @@ with a README describing the task, how to build it, and how to test it.
 | Folder | Topic |
 |---|---|
 | [job-queue2](job-queue2) | Job queue processed by worker threads, protected by a mutex |
+| [sockets](sockets) | Multi-client chat server and client over a Unix domain socket |
 
 ### Character device driver (Raspberry Pi 5)
 
@@ -25,10 +26,11 @@ Each folder contains the complete module at that step.
 
 ## Build
 
-User-space exercises build with gcc. Threaded ones need `-lpthread`:
+User-space exercises build with gcc (or `make` where the folder has a Makefile).
+Threaded ones need `-lpthread`:
 
 ```bash
-gcc -Wall -Wextra --std=c99 <exercise>.c -o <exercise> -lpthread
+gcc -Wall -Wextra <exercise>.c -o <exercise> -lpthread
 ```
 
 Kernel module exercises are cross-compiled for the Raspberry Pi 5 against a

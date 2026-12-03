@@ -6,6 +6,8 @@ job-queue2/job-queue2
 chardev-4-open-read-write-ioctl/hello_kmod_write
 chardev-4-open-read-write-ioctl/hello_kmod_read
 chardev-4-open-read-write-ioctl/hello_kmod_stats
+sockets/server
+sockets/client
 
 # kernel module build artifacts
 *.o
