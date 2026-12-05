@@ -11,6 +11,7 @@ with a README describing the task, how to build it, and how to test it.
 |---|---|
 | [job-queue2](job-queue2) | Job queue processed by worker threads, protected by a mutex |
 | [sockets](sockets) | Multi-client chat server and client over a Unix domain socket |
+| [multi_threaded_timed_job_queue](multi_threaded_timed_job_queue) | Timed job queue: delayed jobs in a delta queue, timer thread, condition-variable workers |
 
 ### Character device driver (Raspberry Pi 5)
 

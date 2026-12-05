@@ -8,6 +8,9 @@ chardev-4-open-read-write-ioctl/hello_kmod_read
 chardev-4-open-read-write-ioctl/hello_kmod_stats
 sockets/server
 sockets/client
+multi_threaded_timed_job_queue/test-job-queue3
+multi_threaded_timed_job_queue/test-job-queue3-tsan
+multi_threaded_timed_job_queue/test-job-queue3-asan
 
 # kernel module build artifacts
 *.o
