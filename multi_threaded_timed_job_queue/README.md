@@ -48,13 +48,20 @@ make                       # gcc -Wall -Wextra -Werror job-queue3.c test-job-que
 ./test-job-queue3 1.2 3.1  # run selected tests (demo, 1.1 ... 3.3)
 ```
 
-Race and leak checks:
+Race and leak checks with the sanitizers (as the guide asks). They need the runtime
+libraries once: `sudo dnf install libtsan libasan libubsan`.
+
+```bash
+make tsan && ./test-job-queue3-tsan   # ThreadSanitizer: data races
+make asan && ./test-job-queue3-asan   # AddressSanitizer + LeakSanitizer + UBSan:
+                                      # leaks, double free, use-after-free, undefined behavior
+```
+
+The same checks with valgrind (no rebuild needed):
 
 ```bash
 valgrind --leak-check=full ./test-job-queue3   # memory: leaks, double free
 valgrind --tool=helgrind ./test-job-queue3     # threads: data races, lock order
-make tsan && ./test-job-queue3-tsan            # needs: dnf install libtsan
-make asan && ./test-job-queue3-asan            # needs: dnf install libasan libubsan
 ```
 
 The tests for TC-1.x and TC-2.x use a **manual clock** (`advance_time(ms)`), so their
@@ -63,7 +70,12 @@ worker, to check the order in which jobs actually execute. TC-3.x run on the rea
 
 ## Test results
 
-Build: `-Wall -Wextra -Werror`, 0 warnings. Full suite: 20/20 runs passed.
+Build: `-Wall -Wextra -Werror`, 0 warnings. The whole test program (all 10 tests) was run 20 times in a row: all 20 runs passed.
+ThreadSanitizer (`-fsanitize=thread`): 0 warnings, all tests passed, 7 runs in a row clean.
+AddressSanitizer + LeakSanitizer + UBSan (`-fsanitize=address,undefined`): 0 errors, no
+leaks reported, all tests passed, 7 runs in a row clean.
+Both tools were first checked on a small program with a deliberate race and a deliberate
+leak, and caught both, so "no output" here really means "nothing found".
 valgrind memcheck: 1,064 allocs, 1,064 frees, *All heap blocks were freed -- no leaks are possible*, 0 errors.
 valgrind helgrind: 0 errors.
 
@@ -75,9 +87,9 @@ valgrind helgrind: 0 errors.
 | **TC-2.1** | Time & Expiration | Jobs at `100, 150, 200, 600`; advance `250ms` once. | First three released; 600 ms job has `350ms` left. | **PASS**: deltas `100 50 50 400` -> released 0, 1, 2; remaining `350` |
 | **TC-2.2** | Time & Expiration | Jobs at `120, 300, 500`; `50ms` ticks. | No early firing; each fires once when due. | **PASS**: job 0 at tick 150 (due 120), job 1 at 300, job 2 at 500; each released once |
 | **TC-2.3** | Time & Expiration | Advance an empty queue. | No crash, no bogus job, no negative delta. | **PASS**: nothing released, queue empty; a later 50 ms job still gets its full 50 ms |
-| **TC-3.1** | Worker Sync | 8 workers, 4 submitter threads, 1000 jobs, random delays 0-500 ms. | Each job runs exactly once, at or after `submit + delay`, freed once. | **PASS**: 1000 ran, 0 cancelled, 0 early, every job exactly once, valgrind: every block freed; max lateness 10.49 ms (about one tick) |
+| **TC-3.1** | Worker Sync | 8 workers, 4 submitter threads, 1000 jobs, random delays 0-500 ms. | Each job runs exactly once, at or after `submit + delay`, freed once. | **PASS**: 1000 ran, 0 cancelled, 0 early, every job exactly once; ASan/LSan and valgrind: no leaks, no double free; max lateness 10.49 ms (about one tick) |
 | **TC-3.2** | Worker Sync | 4 workers started, jobs due in 1 s. | Workers block, no busy-spinning. | **PASS**: no job handed out early; CPU 0.87 ms over 801 ms wall time (0.11%, measured with `CLOCK_PROCESS_CPUTIME_ID`) |
-| **TC-3.3** | Shutdown | Shutdown with 4 jobs mid-execution (200 ms of work), 4 ready, 5 pending (5 s). | No deadlock, leak or orphan thread. | **PASS**: all threads joined in 351 ms; 8 jobs ran, 5 pending cancelled and freed; both lists empty; valgrind: no leaks |
+| **TC-3.3** | Shutdown | Shutdown with 4 jobs mid-execution (200 ms of work), 4 ready, 5 pending (5 s). | No deadlock, leak or orphan thread. | **PASS**: all threads joined in 351 ms; 8 jobs ran, 5 pending cancelled and freed; both lists empty; TSan: no races, ASan/LSan and valgrind: no leaks |
 
 ## Test output
 
@@ -183,4 +195,24 @@ HEAP SUMMARY:
 All heap blocks were freed -- no leaks are possible
 ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
 ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 18611 from 68)
+```
+
+Sanitizer runs (the tests print the same PASS lines as above; only the end is shown):
+
+```text
+$ ./test-job-queue3-tsan
+...
+ALL PASSED: 0 failed check(s)
+$ echo $?
+0
+$ grep -c "WARNING: ThreadSanitizer" output
+0
+
+$ ./test-job-queue3-asan
+...
+ALL PASSED: 0 failed check(s)
+$ echo $?
+0
+$ grep -cE "ERROR: |runtime error" output
+0
 ```
