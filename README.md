@@ -24,6 +24,12 @@ Each folder contains the complete module at that step.
 | [chardev-3-device-files](chardev-3-device-files) | Create `/dev` and `/sys/class` entries automatically |
 | [chardev-4-open-read-write-ioctl](chardev-4-open-read-write-ioctl) | Open/release with private data, 4 KB ring buffer read/write, ioctl statistics |
 
+### I2C (Raspberry Pi 5)
+
+| Folder | Topic |
+|---|---|
+| [i2c-bme280](i2c-bme280) | Read the BME280 chip ID and temperature through `/dev/i2c-1` |
+
 ## Build
 
 User-space exercises build with gcc (or `make` where the folder has a Makefile).

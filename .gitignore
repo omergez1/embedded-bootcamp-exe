@@ -8,6 +8,8 @@ chardev-4-open-read-write-ioctl/hello_kmod_read
 chardev-4-open-read-write-ioctl/hello_kmod_stats
 sockets/server
 sockets/client
+i2c-bme280/bme280_id
+i2c-bme280/bme280_temp
 
 # kernel module build artifacts
 *.o
